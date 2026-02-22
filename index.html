@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Zubair Naikoo | Web Developer</title>
+
+<style>
+  :root{
+    --bg1:#070708;
+    --bg2:#0c0c10;
+    --border:rgba(255,255,255,.08);
+    --text:#f5f5f7;
+    --muted:rgba(245,245,247,.72);
+    --gold1:#d8b35a;
+    --gold2:#f2dd9a;
+    --shadow: 0 18px 60px rgba(0,0,0,.55);
+  }
+
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(1200px 800px at 10% 10%, rgba(216,179,90,.10), transparent 55%),
+      radial-gradient(1000px 700px at 90% 25%, rgba(242,221,154,.08), transparent 60%),
+      radial-gradient(900px 600px at 50% 100%, rgba(255,255,255,.05), transparent 55%),
+      linear-gradient(180deg, var(--bg1), var(--bg2));
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+
+  .noise{
+    pointer-events:none;
+    position:fixed;
+    inset:0;
+    opacity:.08;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+    mix-blend-mode:overlay;
+    z-index:0;
+  }
+
+  .wrap{
+    max-width:980px;
+    margin:0 auto;
+    padding:28px 18px 40px;
+    position:relative;
+    z-index:1;
+  }
+
+  /* PRELOADER */
+  .preloader{
+    position:fixed;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(180deg, var(--bg1), var(--bg2));
+    z-index:9999;
+    transition: opacity .5s ease, visibility .5s ease;
+  }
+  .preloader.hide{
+    opacity:0;
+    visibility:hidden;
+  }
+  .loader-card{
+    width:min(520px, 92vw);
+    border:1px solid var(--border);
+    border-radius:22px;
+    background: rgba(255,255,255,.03);
+    backdrop-filter: blur(14px);
+    box-shadow: var(--shadow);
+    padding:22px;
+  }
+  .loader-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:14px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    letter-spacing:.8px;
+    text-transform:uppercase;
+    font-weight:800;
+    font-size:12px;
+    color:rgba(245,245,247,.85);
+  }
+  .dot{
+    width:10px;height:10px;border-radius:50%;
+    background: radial-gradient(circle at 30% 30%, var(--gold2), var(--gold1));
+    box-shadow: 0 0 18px rgba(216,179,90,.35);
+  }
+  .pulse{
+    width:12px;height:12px;border-radius:50%;
+    background: rgba(216,179,90,.35);
+    box-shadow: 0 0 0 0 rgba(216,179,90,.35);
+    animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(216,179,90,.35)}
+    70%{box-shadow:0 0 0 14px rgba(216,179,90,0)}
+    100%{box-shadow:0 0 0 0 rgba(216,179,90,0)}
+  }
+  .bar{
+    height:10px;
+    border-radius:999px;
+    background: rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.06);
+    overflow:hidden;
+  }
+  .bar span{
+    display:block;
+    height:100%;
+    width:40%;
+    border-radius:999px;
+    background: linear-gradient(90deg, rgba(242,221,154,.2), rgba(216,179,90,.8), rgba(242,221,154,.2));
+    animation: load 1.1s ease-in-out infinite;
+  }
+  @keyframes load{
+    0%{transform: translateX(-120%)}
+    50%{transform: translateX(80%)}
+    100%{transform: translateX(220%)}
+  }
+
+  /* MAIN CONTENT */
+  .topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-bottom:16px;
+    opacity:0;
+    transform: translateY(14px);
+    animation: enter .9s ease forwards;
+  }
+  .pill{
+    border:1px solid var(--border);
+    background: rgba(255,255,255,.03);
+    padding:8px 12px;
+    border-radius:999px;
+    color:rgba(245,245,247,.75);
+    font-size:12px;
+    backdrop-filter: blur(10px);
+  }
+
+  .card{
+    border:1px solid var(--border);
+    background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+    border-radius:22px;
+    padding:22px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(14px);
+    opacity:0;
+    transform: translateY(18px) scale(.99);
+    animation: enter 1s ease forwards;
+    animation-delay: .08s;
+  }
+
+  .hero{
+    display:flex;
+    gap:18px;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+
+  .avatar{
+    width:124px;height:124px;border-radius:999px;
+    border:2px solid rgba(216,179,90,.30);
+    padding:4px;
+    background: radial-gradient(circle at 30% 30%, rgba(242,221,154,.20), rgba(216,179,90,.06));
+    box-shadow: 0 0 30px rgba(216,179,90,.14);
+    position:relative;
+    overflow:hidden;
+  }
+  .avatar::after{
+    content:"";
+    position:absolute;
+    inset:-40%;
+    background: linear-gradient(90deg, transparent, rgba(242,221,154,.18), transparent);
+    transform: rotate(18deg);
+    animation: shimmer 3.5s ease-in-out infinite;
+  }
+  .avatar img{
+    width:100%;height:100%;
+    object-fit:cover;
+    border-radius:999px;
+    display:block;
+  }
+
+  .title{min-width:260px}
+  h1{margin:0;font-size:32px;letter-spacing:.2px}
+
+  .subtitle{
+    margin:8px 0 0;
+    color:var(--muted);
+    line-height:1.6;
+    font-size:15px;
+  }
+
+  /* typing */
+  .typing-line{
+    margin-top:8px;
+    font-weight:700;
+    letter-spacing:.2px;
+    color: rgba(242,221,154,.92);
+    display:flex;
+    align-items:center;
+    gap:6px;
+    min-height:22px;
+  }
+  .cursor{
+    width:10px;height:18px;
+    border-left:2px solid rgba(242,221,154,.95);
+    animation: blink 0.8s step-end infinite;
+  }
+  @keyframes blink{50%{opacity:0}}
+
+  .actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:14px;
+  }
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    padding:11px 14px;
+    border-radius:14px;
+    text-decoration:none;
+    font-weight:800;
+    font-size:14px;
+    border:1px solid var(--border);
+    transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    will-change: transform;
+  }
+  .btn:hover{transform: translateY(-2px)}
+  .btn:active{transform: translateY(0px) scale(.99)}
+  .btn-primary{
+    color:#0b0b0b;
+    background: linear-gradient(135deg, var(--gold2), var(--gold1));
+    border:none;
+    box-shadow: 0 10px 26px rgba(216,179,90,.18);
+  }
+  .btn-primary:hover{box-shadow: 0 14px 34px rgba(216,179,90,.24)}
+  .btn-ghost{color:var(--text);background: rgba(255,255,255,.03)}
+
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap:12px;
+    margin-top:16px;
+  }
+  .box{
+    border:1px solid var(--border);
+    background: rgba(255,255,255,.03);
+    border-radius:18px;
+    padding:14px;
+    transition: transform .2s ease, background .2s ease, border-color .2s ease;
+    position:relative;
+    overflow:hidden;
+    opacity:0;
+    transform: translateY(14px);
+  }
+  .box:hover{
+    transform: translateY(-3px);
+    background: rgba(255,255,255,.05);
+    border-color: rgba(216,179,90,.22);
+  }
+  .box h3{margin:0 0 8px 0;font-size:15px}
+  .box p{margin:0;color: var(--muted);line-height:1.65;font-size:14px}
+
+  .divider{
+    margin-top:14px;
+    height:1px;
+    background: linear-gradient(90deg, transparent, rgba(216,179,90,.35), transparent);
+    opacity:.7;
+  }
+
+  footer{
+    margin-top:14px;
+    text-align:center;
+    color: rgba(245,245,247,.55);
+    font-size:12px;
+    letter-spacing:.2px;
+    opacity:0;
+    transform: translateY(12px);
+    animation: enter .9s ease forwards;
+    animation-delay: .22s;
+  }
+
+  @keyframes shimmer{
+    0%{transform: translateX(-20%) rotate(18deg)}
+    50%{transform: translateX(20%) rotate(18deg)}
+    100%{transform: translateX(-20%) rotate(18deg)}
+  }
+  @keyframes enter{
+    to{opacity:1; transform: translateY(0) scale(1)}
+  }
+
+  .reveal{animation: reveal .8s ease forwards}
+  @keyframes reveal{to{opacity:1; transform: translateY(0)}}
+
+  @media (max-width:520px){
+    h1{font-size:28px}
+    .avatar{width:112px;height:112px}
+  }
+</style>
+</head>
+
+<body>
+
+<!-- ✅ PRELOADER -->
+<div class="preloader" id="preloader">
+  <div class="loader-card">
+    <div class="loader-top">
+      <div class="brand"><span class="dot"></span> Zubair Naikoo</div>
+      <div class="pulse"></div>
+    </div>
+    <div class="bar"><span></span></div>
+  </div>
+</div>
+
+<div class="noise"></div>
+
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span> Zubair Naikoo</div>
+    <div class="pill">Dark Luxury • Typing • Preloader</div>
+  </div>
+
+  <div class="card">
+    <div class="hero">
+      <div class="avatar">
+        <img src="profile.jpg" alt="Zubair Naikoo">
+      </div>
+
+      <div class="title">
+        <h1>Zubair Naikoo</h1>
+
+        <p class="subtitle">I build clean, responsive websites with a premium look and smooth user experience.</p>
+
+        <!-- ✅ Typing animation line -->
+        <div class="typing-line">
+          <span id="typing"></span><span class="cursor"></span>
+        </div>
+
+        <div class="actions">
+          <a class="btn btn-primary" href="https://www.instagram.com/zubair_naikoo__?igsh=ZGdvbmExbTFzazE5" target="_blank" rel="noopener">
+            Instagram
+          </a>
+          <a class="btn btn-ghost" href="#contact">Contact</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="box">
+        <h3>About</h3>
+        <p>Hi, I’m Zubair. I create modern, mobile-friendly websites with a luxury design and smooth animations.</p>
+      </div>
+
+      <div class="box">
+        <h3>Skills</h3>
+        <p>HTML • CSS • JavaScript • Responsive Design • Landing Pages • Basic SEO</p>
+      </div>
+
+      <div class="box">
+        <h3>Projects</h3>
+        <p>Portfolio Website • Business Landing Page • Website Redesign (add your real projects anytime)</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="box" id="contact" style="margin-top:12px;">
+      <h3>Contact</h3>
+      <p>DM me on Instagram:
+        <a href="https://www.instagram.com/zubair_naikoo__?igsh=ZGdvbmExbTFzazE5" target="_blank" rel="noopener"
+           style="color:var(--text);font-weight:800;text-decoration:none;border-bottom:1px dashed rgba(216,179,90,.45);">
+          @zubair_naikoo__
+        </a>
+      </p>
+    </div>
+
+    <footer>© <span id="year"></span> Zubair Naikoo</footer>
+  </div>
+</div>
+
+<script>
+  // year
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  // Preloader hide after load
+  window.addEventListener("load", () => {
+    const p = document.getElementById("preloader");
+    setTimeout(() => p.classList.add("hide"), 450);
+  });
+
+  // Reveal boxes on scroll with stagger
+  const boxes = document.querySelectorAll(".box");
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) {
+        e.target.classList.add("reveal");
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  boxes.forEach((b, i) => {
+    b.style.animationDelay = (0.10 + i * 0.08) + "s";
+    io.observe(b);
+  });
+
+  // Typing animation
+  const typingEl = document.getElementById("typing");
+  const roles = ["Web Developer", "Frontend Developer", "Responsive Website Designer"];
+  let roleIndex = 0;
+  let charIndex = 0;
+  let deleting = false;
+
+  function typeLoop(){
+    const current = roles[roleIndex];
+
+    if(!deleting){
+      typingEl.textContent = current.slice(0, charIndex + 1);
+      charIndex++;
+      if(charIndex === current.length){
+        deleting = true;
+        setTimeout(typeLoop, 900);
+        return;
+      }
+      setTimeout(typeLoop, 70);
+    }else{
+      typingEl.textContent = current.slice(0, charIndex - 1);
+      charIndex--;
+      if(charIndex === 0){
+        deleting = false;
+        roleIndex = (roleIndex + 1) % roles.length;
+      }
+      setTimeout(typeLoop, 45);
+    }
+  }
+  typeLoop();
+</script>
+
+</body>
+</html>
